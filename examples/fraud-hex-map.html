@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraud Hotspot Hex Map – Veyforma Charts</title>
+<meta name="description" content="Zero-dependency JavaScript hex map of fraud hotspots: card or claims fraud gathered into hexagons that sharpen as you zoom, with statistically tested hotspots marked new, persistent or cooling. No map tiles or API keys.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="index.html">veyforma<span>charts</span></a>
+  <nav class="site" aria-label="Charts">
+    <a href="heatmap.html">Heatmap</a>
+    <a href="tornado.html">Tornado</a>
+    <a href="pla-attribution.html">P&amp;L attribution</a>
+    <a href="debt-ladder.html">Debt ladder</a>
+    <a href="accumulation-map.html">Accumulation map</a>
+    <a href="fraud-hex-map.html" aria-current="page">Fraud hex map</a>
+    <a href="https://github.com/veyforma/veyforma-charts">GitHub</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <h1 class="page">Fraud Hotspot Hex Map</h1>
+  <p class="lead">Where is fraud concentrated, and is it new? Transactions and fraud cases are gathered into hexagons that get finer as you zoom in. Each hexagon is coloured by its fraud rate, adjusted so thin areas don't shout, and statistically significant hotspots are outlined, named and marked new, persistent or cooling against the previous four weeks.</p>
+
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1">Sample book</h2>
+    <p class="sub" id="story">Fictional data · Illustrative sample data</p>
+    <div class="controls">
+      <div class="field">
+        <label for="book">Book</label>
+        <select id="book">
+          <option value="card-issuer">Card issuer</option>
+          <option value="claims-insurer">Insurance claims</option>
+          <option value="online-merchant">Online merchant</option>
+        </select>
+      </div>
+    </div>
+    <div id="chart"></div>
+    <div class="card-foot">
+      <span class="by">Veyforma Fraud Hotspot Hex Map · MIT · Boundaries: US Census Bureau</span>
+      <span class="links"><a href="https://www.veyforma.com/charts/fraud-hotspot-hex-map">Full package with exports, brand builder and manual</a></span>
+    </div>
+  </section>
+
+  <h3>The code</h3>
+<pre><code>&lt;script src="https://cdn.jsdelivr.net/npm/@veyforma/charts/dist/veyforma-fraud-hex.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@veyforma/charts/dist/veyforma-fraud-hex-usa.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  VeyFraudHex.create("#chart", {
+    data: {
+      title: "Example Bank",
+      basemap: VeyFraudHexMaps.usa,
+      channels: ["Card present", "Online", "ATM"],
+      // [longitude, latitude, week (0 = oldest), channel, transactions, fraud cases, loss]
+      records: myRecords
+    },
+    hexSize: "M",   // S, M or L
+    period: 4       // compare the last 4 weeks with the 4 before
+  });
+&lt;/script&gt;</code></pre>
+</main>
+
+<footer class="site"><div class="wrap">
+  <span>All figures are fictional.</span>
+  <span>Made by <a href="https://www.veyforma.com">Veyforma</a> · MIT License</span>
+</div></footer>
+
+<script src="../dist/veyforma-charts.js"></script>
+<script src="../dist/veyforma-fraud-hex-usa.js"></script>
+<script src="fraud-hex-books.js"></script>
+<script>
+  var chart = null, story = document.getElementById("story"), title = document.getElementById("t1");
+  function show(key) {
+    var b = VeyFraudHexPresets.get(key);
+    var data = Object.assign({}, b.data, { basemap: VeyFraudHexMaps.usa });
+    if (chart) chart.destroy && chart.destroy();
+    document.getElementById("chart").innerHTML = "";
+    chart = VeyFraudHex.create("#chart", Object.assign({ data: data, toolbar: false }, b.options));
+    title.textContent = b.name;
+    story.textContent = (b.story || b.sector) + " · Illustrative sample data";
+  }
+  document.getElementById("book").addEventListener("change", function () { show(this.value); });
+  show("card-issuer");
+</script>
+</body>
+</html>

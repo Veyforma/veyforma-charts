@@ -21,6 +21,7 @@ General charting libraries give you bars and lines. Risk and finance teams need 
 | **P&L Attribution** | Does the desk pass the FRTB P&L attribution test? HPL vs RTPL by factor, Spearman and KS zones, and the shortest path of fixes back to green. | 15.3 KB | [Live](https://veyforma.github.io/veyforma-charts/examples/pla-attribution.html) |
 | **Debt Maturity Ladder** | When does our debt fall due, and can we cover it? Maturities by year or quarter, refinancing walls, start-by dates, liquidity cover and weighted average maturity. | 19.4 KB | [Live](https://veyforma.github.io/veyforma-charts/examples/debt-ladder.html) |
 | **Exposure Accumulation Map** | How much insured value could one event hit? Sums the value within an event radius at every point of a US map, compares it with your limit and names the worst areas. No map tiles or API keys. | 19.0 KB + map | [Live](https://veyforma.github.io/veyforma-charts/examples/accumulation-map.html) |
+| **Fraud Hotspot Hex Map** | Where is card or claims fraud concentrated, and is it new? Hexagons that sharpen as you zoom, volume-adjusted fraud rates, and Getis-Ord Gi* hotspots marked new, persistent or cooling. No map tiles or API keys. | 19.8 KB + map | [Live](https://veyforma.github.io/veyforma-charts/examples/fraud-hex-map.html) |
 
 Every chart has keyboard-usable controls, tooltips on hover, tap and focus, a screen-reader description, and a built-in "How to read this chart" note.
 
@@ -230,6 +231,42 @@ With a bundler, the map data is an ES module: `import usa from "@veyforma/charts
 Every figure is the exact sum of insured values within the great-circle distance of the event centre; the coloured bands are a smoothed picture of the same calculation. `VeyAccumulation.compute(data, opts)` returns the surface and the worst areas without drawing, and also runs in Node.
 
 Map data: state boundaries from the US Census Bureau and shaded relief from Natural Earth, both in the public domain.
+
+### Fraud Hotspot Hex Map: `VeyFraudHex.create(el, options)`
+
+Load the US basemap too (`dist/veyforma-fraud-hex-usa.js`, 60 KB gzipped). It is not in the combined bundle, so pages without a map don't download it.
+
+Each record is `[longitude, latitude, week, channel, transactions, fraud cases, loss]`: one row per place, week (0 = oldest) and channel (an index into `channels`). The map compares the last `period` weeks with the ones before.
+
+```js
+VeyFraudHex.create("#chart", {
+  data: {
+    title: "Example Bank",
+    basemap: VeyFraudHexMaps.usa,
+    channels: ["Card present", "Online", "ATM"],
+    records: myRecords
+  },
+  hexSize: "M",
+  period: 4
+});
+```
+
+With a bundler, the map data is an ES module: `import usa from "@veyforma/charts/dist/veyforma-fraud-hex-usa.mjs"`.
+
+| Option | Default | What it does |
+|---|---|---|
+| `hexSize` | `"M"` | `"S"`, `"M"` or `"L"`; hexagons get finer as you zoom in. `hexKm` sets an exact width |
+| `metric` | `"rate"` | Colour by `"rate"`, `"cases"`, `"loss"` or `"change"` since the previous period |
+| `channel` | `"all"` | Show one channel, or all of them |
+| `period` | `4` | Weeks in the current period, compared with the same number before |
+| `fdr` | `0.05` | False discovery rate for the hotspot test across all hexagons |
+| `minCases`, `minLift` | `25`, `1.25` | A hotspot needs at least this many cases and this lift over the overall rate |
+| `rateUnit`, `currency` | `"bps"`, `"$"` | How rates and losses are written; use `"%"` for claims or chargebacks |
+| `controls` | `true` | The hex size, colour, channel and show bar on the map |
+
+Rates are adjusted for volume, so a few cases in a quiet area don't look like a hotspot. Hotspots use the Getis-Ord Gi* statistic with a Benjamini-Hochberg correction for testing many hexagons at once. `VeyFraudHex.compute(data, opts)` returns every figure without drawing, and also runs in Node.
+
+Map data: state boundaries from the US Census Bureau, in the public domain.
 
 ### Shared methods
 

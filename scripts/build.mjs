@@ -8,11 +8,12 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-const CHARTS = ["veyforma-heatmap.js", "veyforma-tornado.js", "veyforma-pla.js", "veyforma-debtladder.js", "veyforma-accumulation.js"];
+const CHARTS = ["veyforma-heatmap.js", "veyforma-tornado.js", "veyforma-pla.js", "veyforma-debtladder.js", "veyforma-accumulation.js", "veyforma-fraud-hex.js"];
 // Map data: shipped as separate files (not in the bundle) because they are large and optional.
 const MAP_DATA = [
   { file: "veyforma-accumulation-usa.js", global: "VeyAccumulationMaps", key: "usa" },
-  { file: "veyforma-accumulation-relief.js", global: "VeyAccumulationRelief", key: "usa" }
+  { file: "veyforma-accumulation-relief.js", global: "VeyAccumulationRelief", key: "usa" },
+  { file: "veyforma-fraud-hex-usa.js", global: "VeyFraudHexMaps", key: "usa" }
 ];
 const PARTS = [...CHARTS, "veyforma-charts.js"];
 const ROOT_ARG = '(typeof window !== "undefined" ? window : this)';
@@ -33,7 +34,7 @@ writeFileSync("dist/veyforma-charts.js", banner + src.join("\n"));
 const moduleBody = (src) =>
   "var __vfRoot = typeof window !== \"undefined\" ? window : {};\n" +
   src.map((s) => s.replace(ROOT_ARG, "(__vfRoot)")).join("\n") + "\n";
-const names = ["VeyformaCharts", "VeyHeatmap", "VeyRiskTornado", "VeyPlaAttribution", "VeyDebtLadder", "VeyAccumulation"];
+const names = ["VeyformaCharts", "VeyHeatmap", "VeyRiskTornado", "VeyPlaAttribution", "VeyDebtLadder", "VeyAccumulation", "VeyFraudHex"];
 writeFileSync("dist/veyforma-charts.mjs", banner + moduleBody(src) +
   names.map((n) => `export const ${n} = __vfRoot.${n};`).join("\n") +
   "\nexport default __vfRoot.VeyformaCharts;\n");

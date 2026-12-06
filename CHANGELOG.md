@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 – 2026-12-06
+
+- New chart: Fraud Hotspot Hex Map (engine v1.1.0), with a live demo and three fictional sample books
+- `VeyformaCharts.fraudHexMap(el, options)`
+- US basemap (US Census Bureau boundaries, public domain) as a separate file, also as an ES module
+
 ## 1.2.0 – 2026-11-24
 
 - New chart: Exposure Accumulation Map (engine v1.0.0), with a live demo
